@@ -11,7 +11,7 @@ require (
 	github.com/knadh/koanf v1.5.0
 	github.com/knadh/koanf/v2 v2.4.1
 	github.com/manifoldco/promptui v0.9.0
-	github.com/mmcdole/gofeed v1.5.0
+	github.com/mmcdole/gofeed v1.7.0
 	github.com/showwin/speedtest-go v1.8.3
 	github.com/sirupsen/logrus v1.10.2
 	github.com/stretchr/testify v1.12.1
@@ -33,7 +33,7 @@ require (
 	github.com/hekmon/cunits/v2 v2.1.1 // indirect
 	github.com/mitchellh/copystructure v1.2.0 // indirect
 	github.com/mitchellh/reflectwalk v1.0.2 // indirect
-	golang.org/x/net v0.62.0 // indirect; security
+	golang.org/x/net v0.63.0 // indirect; security
 	golang.org/x/text v0.44.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
