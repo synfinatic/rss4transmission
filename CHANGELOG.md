@@ -12,6 +12,12 @@
 
 ### Bug fixes
 
+- The Torrents page (`/`) no longer returns 404 after a restart when the history file is empty or
+  damaged. An empty file is now a new history. A damaged file is renamed to
+  `<history-file>.corrupt-<timestamp>`, and a new history starts.
+- The history file, the seen cache, and the speed test results are now saved with a rename, so a
+  stop in the middle of a save no longer truncates them. If the file cannot be replaced, for
+  example when it is a single-file bind mount, the save writes in place as before.
 - The seen cache no longer crashes when its file has `"Errors": null`.
 - `make docker` now works on older Docker installs that do not have the `buildx` plugin, for
   example on a Synology NAS. If `docker buildx` is not available, it uses `docker build`.

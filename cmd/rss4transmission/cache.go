@@ -154,7 +154,7 @@ func (c *CacheFile) SaveCache(d time.Duration, activeGUIDs map[string]map[string
 
 	log.Infof("saving cache with %d entries less than %d days old", len(c.Seen), int(d.Hours()/24))
 	cacheBytes, _ := json.MarshalIndent(*c, "", "  ")
-	err := os.WriteFile(c.filename, cacheBytes, 0644) // nolint:gosec
+	err := writeStateFile(c.filename, cacheBytes)
 	if err != nil {
 		c.needSave = true
 		return err

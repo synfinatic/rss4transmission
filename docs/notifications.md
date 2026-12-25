@@ -377,6 +377,10 @@ rss4transmission watch --config config.yaml \
     --public-listen 0.0.0.0:8080
 ```
 
+If the history file is empty at startup, rss4transmission logs a warning and starts a new history.
+If the file is damaged, rss4transmission first renames it to
+`<history-file>.corrupt-<timestamp>`. You can delete that copy when you do not need it.
+
 The history page is titled **Torrents** in the UI and shows each item's feed name, title,
 publication date, outcome, and extracted labels. Records are pruned on the same schedule as the
 seen cache (`SeenCacheDays`). When `SpeedTest` is enabled it carries a nav bar linking the
