@@ -273,5 +273,5 @@ func (s *SpeedFile) Save(d time.Duration) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(s.filename, data, 0644) //nolint:gosec
+	return writeStateFile(s.filename, data)
 }

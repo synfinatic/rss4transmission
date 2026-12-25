@@ -19,7 +19,9 @@ package main
  */
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"sync"
 	"time"
@@ -99,6 +101,10 @@ func NewHistoryRecord(feedName string, item *gofeed.Item, outcome, reason string
 	return rec
 }
 
+// OpenHistory loads the history file. A missing file is a fresh start. So is an
+// empty or damaged one, because history is only a log of past activity and
+// losing it must not disable the history page. A damaged file is moved aside
+// first, and it is an error if that fails, since the next save would destroy it.
 func OpenHistory(path string) (*HistoryFile, error) {
 	h := &HistoryFile{
 		Version: HISTORY_VERSION,
@@ -110,10 +116,17 @@ func OpenHistory(path string) (*HistoryFile, error) {
 		log.Infof("Creating new history file: %s", histFile)
 	} else if err != nil {
 		return h, err
-	} else {
-		if err = json.Unmarshal(data, h); err != nil {
-			return h, err
+	} else if len(bytes.TrimSpace(data)) == 0 {
+		log.Warnf("History file %s is empty, starting a new history", histFile)
+	} else if err = json.Unmarshal(data, h); err != nil {
+		backup, berr := backupCorruptFile(histFile)
+		if berr != nil {
+			return h, fmt.Errorf("history file is damaged (%w) and could not be moved aside: %w", err, berr)
 		}
+		log.WithError(err).Warnf("History file %s is damaged, moved it to %s and starting a new history",
+			histFile, backup)
+		// Unmarshal can fill in some records before it fails.
+		h = &HistoryFile{Version: HISTORY_VERSION, Records: []HistoryRecord{}}
 	}
 	h.filename = histFile
 	h.rebuildGUIDIndex()
@@ -167,7 +180,7 @@ func (h *HistoryFile) SaveHistory(d time.Duration) error {
 		Records []HistoryRecord `json:"Records"`
 	}
 	data, _ := json.MarshalIndent(serialized{Version: h.Version, Records: h.Records}, "", "  ")
-	return os.WriteFile(h.filename, data, 0644) //nolint:gosec
+	return writeStateFile(h.filename, data)
 }
 
 // recordHistory is a convenience method on RunContext that logs a single INFO
